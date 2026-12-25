@@ -1,0 +1,11 @@
+{
+  "name": "planet-math",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/smoke.mjs && node tests/win-path.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "*"
+  }
+}
