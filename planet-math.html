@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1024" />
-<title>星球算术 · 守卫战</title>
+<title>星球算术 · 六年级上（北师大版）</title>
 <style>
   :root{
     --ink:#e8ecf8; --dim:#93a0c4;
@@ -233,7 +233,7 @@
         </svg>
       </div>
       <h1>星球<em>算术</em></h1>
-      <p class="tagline">答对就出招，把「错题怪」打回家</p>
+      <p class="tagline">北师大版 · 六年级上册 · 深圳<br>答对就出招，把「错题怪」打回家</p>
     </div>
 
     <div class="levels" id="levelList"></div>
@@ -429,143 +429,254 @@
   }
   const NUMD = [1, -1, 2, -2, 10, -10];
 
-  function gen1() {
-    const t = pick(['add', 'sub', 'mul']);
-    if (t === 'add') {
-      const a = rnd(3, 14);
-      const b = rnd(2, Math.max(2, Math.min(14, 20 - a)));
-      const ans = a + b;
-      return makeQ(`<b>${a} + ${b} = ?</b>`, `${a} + ${b} = ?`, String(ans), numWrongs(ans, NUMD),
-        [`先算 ${a} + ${b - 1} = ${ans - 1}`, `再加回剩下的 1：${ans - 1} + 1 = ${ans}`,
-         `所以 ${a} + ${b} = ${ans}。验算：${ans} − ${b} = ${a}`]);
+  /* ---------- 六年级上 · 北师大版（深圳）题干与选项工具 ---------- */
+  const PI = 3.14;
+  const fmt = (n) => String(Math.round(n * 1000) / 1000);
+  function simp(n, d) { const g = gcd(n, d); return [n / g, d / g]; }
+  function fshow(n, d) { const s = simp(n, d); return s[1] === 1 ? String(s[0]) : frac(s[0], s[1]); }
+  function q4(promptHtml, plain, correct, cands, explain) {
+    const used = { }; used[correct] = 1;
+    const wrongs = [];
+    for (const c of cands) {
+      if (!used[c] && wrongs.length < 3) { used[c] = 1; wrongs.push(c); }
     }
-    if (t === 'sub') {
-      const a = rnd(8, 20);
-      const b = rnd(2, a - 1);
-      const ans = a - b;
-      return makeQ(`<b>${a} − ${b} = ?</b>`, `${a} − ${b} = ?`, String(ans), numWrongs(ans, NUMD),
-        [`先算 ${a} − ${b - 1} = ${a - b + 1}`, `再减去剩下的 1：${a - b + 1} − 1 = ${ans}`,
-         `所以 ${a} − ${b} = ${ans}。验算：${ans} + ${b} = ${a}`]);
-    }
-    const a = rnd(2, 9), b = rnd(2, 9), ans = a * b;
-    return makeQ(`<b>${a} × ${b} = ?</b>`, `${a} × ${b} = ?`, String(ans),
-      numWrongs(ans, [a, -a, b, -b, 1, -1]),
-      [`想乘法口诀：${a} × ${b} = ${ans}`, `${a} × ${b} 的意思是「${b} 个 ${a} 相加」`,
-       `可以拆开验算：${a} × ${b - 1} + ${a} = ${a * (b - 1)} + ${a} = ${ans}`]);
+    if (wrongs.length < 3) throw new Error('干扰项不足: ' + plain);
+    return makeQ(promptHtml, plain, correct, wrongs, explain);
+  }
+  function redStep(num, den, correct) {
+    const g = gcd(num, den);
+    return g > 1 ? `分子 ${num}、分母 ${den} 同时除以 ${g} 约分，得 ${correct}` : `分子 ${num} 和分母 ${den} 没有公因数，已是最简`;
   }
 
-  function gen2() {
-    const t = pick(['fadd', 'fsub', 'dec', 'mul2']);
-
-    if (t === 'fadd' || t === 'fsub') {
-      const isAdd = t === 'fadd';
-      let d = 8, a = 1, b = 1;
-      for (let k = 0; k < 80; k++) {
-        d = rnd(4, 9);
-        if (isAdd) {
-          a = rnd(1, d - 2); b = rnd(1, d - 1);
-          if (a + b < 2 * d && gcd(a + b, d) === 1) break;
-        } else {
-          a = rnd(3, d - 1); b = rnd(1, a - 1);
-          if (a - b >= 1 && gcd(a - b, d) === 1) break;
-        }
-      }
-      const n = isAdd ? a + b : a - b;
-      const op = isAdd ? ' + ' : ' − ';
-      const wrongs = [], seenK = { [n + '/' + d]: 1 };
-      const pushF = (nn, dd) => {
-        const key = nn + '/' + dd;
-        if (nn >= 1 && dd >= 1 && nn !== dd && !seenK[key] && wrongs.length < 3) {
-          seenK[key] = 1;
-          wrongs.push(frac(nn, dd));
-        }
-      };
-      pushF(n, 2 * d); pushF(n + 1, d); pushF(n - 1, d); pushF(n + 2, d); pushF(n, d + 1); pushF(n + 3, d);
-      return makeQ(
-        `<b>${frac(a, d)} ${op} ${frac(b, d)} = ?</b>`,
-        `${a}/${d} ${isAdd ? '+' : '−'} ${b}/${d} = ?`,
-        frac(n, d), wrongs,
-        [`同分母分数${isAdd ? '相加' : '相减'}：分母不变，只把分子${isAdd ? '相加' : '相减'}`,
-         `分子：${a} ${isAdd ? '+' : '−'} ${b} = ${n}，分母还是 ${d}，得到 ${frac(n, d)}`,
-         `分子 ${n} 和分母 ${d} 没有公因数，已经是最简分数，不用再约分`]);
+  /* ---------- 第一单元 · 圆 ---------- */
+  function genCircle() {
+    const t = pick(['c_r', 'c_d', 's_r', 's_d', 'ring', 'half']);
+    if (t === 'c_r') {
+      const r = rnd(1, 12), ans = 2 * PI * r;
+      return q4(`<b>一个圆的半径 r = ${r} cm，它的周长是多少？（π 取 3.14）</b>`, `半径 r=${r}cm，求周长`,
+        fmt(ans) + ' cm',
+        [fmt(PI * r) + ' cm', fmt(PI * r * r) + ' cm', fmt(ans + 2 * r) + ' cm', fmt(4 * PI * r) + ' cm', fmt(ans + 1) + ' cm', fmt(PI * (2 * r) * (2 * r)) + ' cm'],
+        [`圆的周长公式：C = 2πr`, `C = 2 × 3.14 × ${r} = ${fmt(ans)}`, `所以周长是 ${fmt(ans)} cm`]);
     }
+    if (t === 'c_d') {
+      const d = rnd(2, 20), ans = PI * d;
+      return q4(`<b>一个圆的直径 d = ${d} cm，它的周长是多少？（π 取 3.14）</b>`, `直径 d=${d}cm，求周长`,
+        fmt(ans) + ' cm',
+        [fmt(2 * PI * d) + ' cm', fmt(PI * d * d) + ' cm', fmt(PI * d / 2) + ' cm', fmt(PI * (d / 2) * (d / 2)) + ' cm', fmt(ans + 1) + ' cm', fmt(PI * d + d) + ' cm'],
+        [`圆的周长公式：C = πd`, `C = 3.14 × ${d} = ${fmt(ans)}`, `所以周长是 ${fmt(ans)} cm`]);
+    }
+    if (t === 's_r') {
+      const r = rnd(1, 10), ans = PI * r * r;
+      return q4(`<b>一个圆的半径 r = ${r} cm，它的面积是多少？（π 取 3.14）</b>`, `半径 r=${r}cm，求面积`,
+        fmt(ans) + ' cm²',
+        [fmt(2 * PI * r) + ' cm²', fmt(PI * r) + ' cm²', fmt(2 * PI * r * r) + ' cm²', fmt(PI * 2 * r * 2 * r) + ' cm²', fmt(ans + 1) + ' cm²', fmt(ans / 2) + ' cm²'],
+        [`圆的面积公式：S = πr²`, `S = 3.14 × ${r} × ${r} = ${fmt(ans)}`, `所以面积是 ${fmt(ans)} cm²`]);
+    }
+    if (t === 's_d') {
+      const r = rnd(1, 10), d = r * 2, ans = PI * r * r;
+      return q4(`<b>一个圆的直径 d = ${d} cm，它的面积是多少？（π 取 3.14）</b>`, `直径 d=${d}cm，求面积`,
+        fmt(ans) + ' cm²',
+        [fmt(PI * d * d) + ' cm²', fmt(2 * PI * r) + ' cm²', fmt(PI * d) + ' cm²', fmt(PI * r) + ' cm²', fmt(ans + 1) + ' cm²', fmt(ans * 2) + ' cm²', fmt(ans / 2) + ' cm²'],
+        [`先求半径：r = d ÷ 2 = ${d} ÷ 2 = ${r} cm`, `再算面积：S = πr² = 3.14 × ${r} × ${r} = ${fmt(ans)}`, `所以面积是 ${fmt(ans)} cm²`]);
+    }
+    if (t === 'ring') {
+      const R = rnd(4, 10), r = rnd(1, R - 1), ans = PI * (R * R - r * r);
+      return q4(`<b>一个圆环，外圆半径 R = ${R} cm，内圆半径 r = ${r} cm，圆环的面积是多少？（π 取 3.14）</b>`,
+        `圆环 R=${R}cm, r=${r}cm，求面积`, fmt(ans) + ' cm²',
+        [fmt(PI * (R - r) * (R - r)) + ' cm²', fmt(PI * (R * R + r * r)) + ' cm²', fmt(2 * PI * (R - r)) + ' cm²', fmt(PI * R * R) + ' cm²', fmt(ans + 1) + ' cm²', fmt(PI * r * r) + ' cm²'],
+        [`圆环面积 = 大圆面积 − 小圆面积 = πR² − πr² = π(R² − r²)`,
+         `R² − r² = ${R}² − ${r}² = ${R * R} − ${r * r} = ${R * R - r * r}`,
+         `S = 3.14 × ${R * R - r * r} = ${fmt(ans)}，所以圆环面积是 ${fmt(ans)} cm²`]);
+    }
+    const r = rnd(2, 10), ans = PI * r + 2 * r;
+    return q4(`<b>一个半圆的半径 r = ${r} cm，它的周长是多少？（π 取 3.14）</b>`, `半圆 r=${r}cm，求周长`,
+      fmt(ans) + ' cm',
+      [fmt(PI * r) + ' cm', fmt(PI * r + r) + ' cm', fmt(2 * PI * r) + ' cm', fmt(PI * r * r / 2) + ' cm', fmt(ans + 1) + ' cm', fmt(2 * PI * r + 2 * r) + ' cm'],
+      [`半圆的周长 = 圆周长的一半 + 一条直径 = πr + 2r`,
+       `πr = 3.14 × ${r} = ${fmt(PI * r)}，直径 2r = ${2 * r}`,
+       `合起来：${fmt(PI * r)} + ${2 * r} = ${fmt(ans)}，所以周长是 ${fmt(ans)} cm`]);
+  }
 
-    if (t === 'dec') {
+  /* ---------- 第二单元 · 分数混合运算 ---------- */
+  function genFractionMix() {
+    const t = pick(['int_mul', 'f_mul', 'f_div', 'add_sub', 'of_num']);
+    if (t === 'int_mul') {
+      const b = rnd(3, 9), a = rnd(1, b - 1), n = rnd(2, 9);
+      if (gcd(a, b) !== 1) return genFractionMix();
+      const num = a * n, correct = fshow(num, b);
+      return q4(`<b>${frac(a, b)} × ${n} = ?</b>`, `${a}/${b} × ${n} = ?`, correct,
+        [fshow(num, b * n), fshow(a, b * n), fshow(num + 1, b), fshow(num, b + 1)],
+        [`分数乘整数：分母不变，分子乘整数`, `${frac(a, b)} × ${n} = ${frac(num, b)}`, redStep(num, b, correct)]);
+    }
+    if (t === 'f_mul') {
+      const b = rnd(2, 9), a = rnd(1, b - 1), d = rnd(2, 9), c = rnd(1, d - 1);
+      if (gcd(a, b) !== 1 || gcd(c, d) !== 1) return genFractionMix();
+      const num = a * c, den = b * d, correct = fshow(num, den);
+      return q4(`<b>${frac(a, b)} × ${frac(c, d)} = ?</b>`, `${a}/${b} × ${c}/${d} = ?`, correct,
+        [fshow(num, den), fshow(a * d, b * c), fshow(a + c, b + d), fshow(num + 1, den), fshow(num, den + 1), fshow(a * c, b + d)],
+        [`分数乘分数：分子乘分子，分母乘分母`, `${frac(a, b)} × ${frac(c, d)} = ${frac(num, den)}`, redStep(num, den, correct)]);
+    }
+    if (t === 'f_div') {
+      const b = rnd(2, 9), a = rnd(1, b - 1), d = rnd(2, 9), c = rnd(1, d - 1);
+      if (gcd(a, b) !== 1 || gcd(c, d) !== 1) return genFractionMix();
+      const num = a * d, den = b * c, correct = fshow(num, den);
+      return q4(`<b>${frac(a, b)} ÷ ${frac(c, d)} = ?</b>`, `${a}/${b} ÷ ${c}/${d} = ?`, correct,
+        [fshow(a * c, b * d), fshow(b * c, a * d), fshow(num, den), fshow(num + 1, den), fshow(num, den + 1), fshow(a + c, b + d)],
+        [`除以一个分数，等于乘它的倒数：${frac(a, b)} ÷ ${frac(c, d)} = ${frac(a, b)} × ${frac(d, c)}`,
+         `分子乘分子、分母乘分母：${frac(num, den)}`, redStep(num, den, correct)]);
+    }
+    if (t === 'add_sub') {
+      let b = rnd(2, 9), d = rnd(2, 9);
+      if (b === d) d = b === 9 ? 8 : b + 1;
+      const a = rnd(1, b - 1), c = rnd(1, d - 1);
       const isAdd = Math.random() < 0.5;
-      let A, B;
-      if (isAdd) { A = rnd(13, 89); B = rnd(13, 89); }
-      else { A = rnd(35, 98); B = rnd(13, A - 14); }
-      const T = isAdd ? A + B : A - B;
-      const x = (A / 10).toFixed(1), y = (B / 10).toFixed(1), ans = (T / 10).toFixed(1);
-      return makeQ(
-        `<b>${x} ${isAdd ? '+' : '−'} ${y} = ?</b>`,
-        `${x} ${isAdd ? '+' : '−'} ${y} = ?`,
-        ans, decWrongs(T),
-        [`小数点对齐，也就是先都换成「0.1」来数：${x} 是 ${A} 个 0.1，${y} 是 ${B} 个 0.1`,
-         `${A} ${isAdd ? '+' : '−'} ${B} = ${T}，也就是 ${T} 个 0.1`,
-         `所以 ${x} ${isAdd ? '+' : '−'} ${y} = ${ans}`]);
+      const num = isAdd ? a * d + c * b : a * d - c * b;
+      if (num <= 0) return genFractionMix();
+      const den = b * d, correct = fshow(num, den);
+      const op = isAdd ? ' + ' : ' − ';
+      return q4(`<b>${frac(a, b)} ${op} ${frac(c, d)} = ?</b>`, `${a}/${b} ${isAdd ? '+' : '−'} ${c}/${d} = ?`, correct,
+        [isAdd ? fshow(a + c, b + d) : fshow(a * d + c * b, den),
+         fshow(num, b + d), fshow(num + 1, den), fshow(num, den + 1), fshow(den, num)],
+        [`异分母分数${isAdd ? '相加' : '相减'}要先通分：公分母取 ${den}`,
+         `${frac(a, b)} = ${frac(a * d, den)}，${frac(c, d)} = ${frac(c * b, den)}`,
+         `分子${isAdd ? '相加' : '相减'}：${a * d} ${isAdd ? '+' : '−'} ${c * b} = ${num}，得 ${frac(num, den)}`,
+         redStep(num, den, correct)]);
     }
-
-    const a = rnd(12, 29), b = rnd(3, 9), ans = a * b;
-    const t1 = Math.floor(a / 10) * 10, t2 = a % 10;
-    return makeQ(`<b>${a} × ${b} = ?</b>`, `${a} × ${b} = ?`, String(ans),
-      numWrongs(ans, [b, -b, 10, -10, t1, -t2]),
-      [`把 ${a} 拆成 ${t1} 和 ${t2}`, `${t1} × ${b} = ${t1 * b}，${t2} × ${b} = ${t2 * b}`,
-       `两部分加起来：${t1 * b} + ${t2 * b} = ${ans}`]);
+    const b = rnd(2, 9), a = rnd(1, b - 1), k = rnd(2, Math.floor(120 / b));
+    if (gcd(a, b) !== 1) return genFractionMix();
+    const n = b * k, ans = a * k;
+    return q4(`<b>${n} 的 ${frac(a, b)} 是多少？</b>`, `${n} 的 ${a}/${b} 是多少`, String(ans),
+      [String(Math.round(n * b / a)), String(ans + 1), String(n - ans), String(ans + b), String(n * a)],
+      [`求一个数的几分之几，用乘法：${n} × ${frac(a, b)}`,
+       `先除以分母：${n} ÷ ${b} = ${k}`, `再乘分子：${k} × ${a} = ${ans}，所以答案是 ${ans}`]);
   }
 
-  function eqWrongs(x, extras) {
-    const seen = { [x]: 1 };
-    const out = [];
-    const add = (v) => {
-      if (out.length >= 3) return;
-      if (!Number.isInteger(v) || v <= 0 || v > 99 || seen[v]) return;
-      seen[v] = 1;
-      out.push('x = ' + v);
-    };
-    shuffle((extras || []).slice()).forEach(add);
-    shuffle([x + 1, x - 1, x + 2, x - 2, x + 3, x + 5, x * 2, x + 4]).forEach(add);
-    return out;
+  /* ---------- 第四单元 · 百分数 ---------- */
+  function genPercent() {
+    const t = pick(['d2p', 'p2d', 'f2p', 'rate', 'iswhat']);
+    if (t === 'd2p') {
+      const p = rnd(1, 19) * 5, d = p / 100;
+      return q4(`<b>${d} = （ &nbsp; ）%</b>`, `${d} = ( )%`, p + '%',
+        [(p * 10) + '%', fmt(p / 10) + '%', (100 - p) + '%', (p / 100) + '%'],
+        [`小数化百分数：小数点向右移动两位，再添上 %`, `${d} → ${p}，所以 ${d} = ${p}%`, `括号里填 ${p}`]);
+    }
+    if (t === 'p2d') {
+      const p = rnd(1, 19) * 5;
+      return q4(`<b>${p}% = （ &nbsp; ）</b>`, `${p}% = ( )`, fmt(p / 100),
+        [fmt(p / 10), fmt(p), fmt(p / 1000), fmt((100 - p) / 100)],
+        [`百分数化小数：去掉 %，小数点向左移动两位`, `${p}% = ${fmt(p / 100)}`, `括号里填 ${fmt(p / 100)}`]);
+    }
+    if (t === 'f2p') {
+      const d = pick([2, 4, 5, 8, 10, 20, 25]), a = rnd(1, d - 1);
+      const p = a / d * 100;
+      if (!Number.isInteger(p)) return genPercent();
+      return q4(`<b>${frac(a, d)} = （ &nbsp; ）%</b>`, `${a}/${d} = ( )%`, p + '%',
+        [(p * 10) + '%', fmt(p / 10) + '%', (100 - p) + '%', (p + d) + '%'],
+        [`先把分数化成小数：${a} ÷ ${d} = ${fmt(a / d)}`, `再把小数点向右移动两位、添上 %：${fmt(a / d)} = ${p}%`, `括号里填 ${p}`]);
+    }
+    if (t === 'rate') {
+      const ps = pick([20, 25, 30, 40, 50, 60, 75, 80, 90]);
+      const total = pick([20, 25, 40, 50, 80, 100]);
+      const part = total * ps / 100;
+      if (!Number.isInteger(part)) return genPercent();
+      return q4(`<b>${total} 人参加测验，${part} 人达标，达标率是多少？</b>`, `${total} 人中 ${part} 人达标，求达标率`, ps + '%',
+        [(100 - ps) + '%', (ps * 10) + '%', fmt(ps / 10) + '%', part + '%', (ps + 1) + '%', (ps + 10) + '%', fmt(part / 10) + '%', fmt(ps / 2) + '%'],
+        [`达标率 = 达标人数 ÷ 总人数 × 100%`, `${part} ÷ ${total} = ${fmt(part / total)}`, `${fmt(part / total)} = ${ps}%，所以达标率是 ${ps}%`]);
+    }
+    const ps = pick([20, 25, 40, 50, 60, 75, 80]);
+    const B = pick([20, 25, 40, 50, 80, 100]);
+    const A = B * ps / 100;
+    if (!Number.isInteger(A)) return genPercent();
+    return q4(`<b>${A} 是 ${B} 的百分之几？</b>`, `${A} 是 ${B} 的百分之几`, ps + '%',
+      [fmt(B / A * 100) + '%', (100 - ps) + '%', fmt(ps / 10) + '%', (A + B) + '%', (ps + 1) + '%', (ps + 10) + '%', fmt(A / B * 100 + 10) + '%'],
+      [`求「A 是 B 的百分之几」：A ÷ B × 100%`, `${A} ÷ ${B} = ${fmt(A / B)} = ${ps}%`, `所以 ${A} 是 ${B} 的 ${ps}%`]);
   }
 
-  function gen3() {
-    const t = pick(['ax+b', 'ax-b', 'both']);
-
-    if (t === 'ax+b') {
-      const a = rnd(2, 9), x = rnd(1, 9), b = rnd(1, 15), c = a * x + b;
-      return makeQ(`<b>${a}x + ${b} = ${c}</b><span class="sub">求 x 的值</span>`, `${a}x + ${b} = ${c}，求 x`,
-        `x = ${x}`, eqWrongs(x, [c - b]),
-        [`第一步：两边同时减去 ${b}，得到 ${a}x = ${c} − ${b} = ${c - b}`,
-         `第二步：两边同时除以 ${a}，得到 x = ${c - b} ÷ ${a} = ${x}`,
-         `检验：把 x = ${x} 代回原式，${a} × ${x} + ${b} = ${c} ✓`]);
+  /* ---------- 第六单元 · 比的认识 ---------- */
+  function genRatio() {
+    const t = pick(['simp', 'val', 'split']);
+    if (t === 'simp') {
+      const p = rnd(1, 6), q = rnd(2, 9);
+      if (p === q || gcd(p, q) !== 1) return genRatio();
+      const k = rnd(2, 9), a = p * k, b = q * k;
+      return q4(`<b>化简比：${a} : ${b}</b>`, `化简比 ${a} : ${b}`, `${p} : ${q}`,
+        [`${a} : ${b}`, `${p + 1} : ${q}`, `${q} : ${p}`, `${p * 2} : ${q}`, `${p} : ${q + 1}`],
+        [`化简比：前项和后项同时除以它们的最大公因数`, `${a} 和 ${b} 的最大公因数是 ${k}`,
+         `${a} ÷ ${k} : ${b} ÷ ${k} = ${p} : ${q}`]);
     }
-
-    if (t === 'ax-b') {
-      const a = rnd(2, 9), x = rnd(2, 9), b = rnd(1, Math.max(1, a * x - 1)), c = a * x - b;
-      return makeQ(`<b>${a}x − ${b} = ${c}</b><span class="sub">求 x 的值</span>`, `${a}x − ${b} = ${c}，求 x`,
-        `x = ${x}`, eqWrongs(x, [c + b]),
-        [`第一步：两边同时加上 ${b}，得到 ${a}x = ${c} + ${b} = ${c + b}`,
-         `第二步：两边同时除以 ${a}，得到 x = ${c + b} ÷ ${a} = ${x}`,
-         `检验：把 x = ${x} 代回原式，${a} × ${x} − ${b} = ${c} ✓`]);
+    if (t === 'val') {
+      const p = rnd(1, 6), q = rnd(2, 9);
+      if (p === q || gcd(p, q) !== 1) return genRatio();
+      const k = rnd(2, 9), a = p * k, b = q * k;
+      const correct = fshow(p, q);
+      return q4(`<b>求比值：${a} : ${b}</b>`, `求比值 ${a} : ${b}`, correct,
+        [fshow(q, p), fshow(a, b), fshow(p + 1, q), fshow(p, q + 1), String(p + q)],
+        [`比值 = 前项 ÷ 后项`, `${a} ÷ ${b} = ${frac(a, b)} = ${correct}`, `所以比值是 ${correct}`]);
     }
+    const p = rnd(1, 5), q = rnd(2, 6);
+    if (p === q || gcd(p, q) !== 1) return genRatio();
+    const k = rnd(2, 12), total = (p + q) * k, ans = p * k;
+    return q4(`<b>把 ${total} 本书按 ${p} : ${q} 分给甲、乙两个班，甲班分得多少本？</b>`,
+      `${total} 本按 ${p} : ${q} 分给两班，甲班得多少本`, String(ans),
+      [String(q * k), String(Math.round(total / (p + q))), String(ans + 1), String(ans + 2), String(ans + p), String(ans * 2), String(ans + q), String(total - ans + 1)],
+      [`按比分配：先求总份数`, `总份数 = ${p} + ${q} = ${p + q} 份，每份 ${total} ÷ ${p + q} = ${k} 本`,
+       `甲班占 ${p} 份：${k} × ${p} = ${ans} 本`]);
+  }
 
-    const a = rnd(3, 9), c2 = rnd(1, a - 1), x = rnd(1, 9), b = rnd(1, 10);
-    const d = (a - c2) * x + b;
-    const cTxt = c2 === 1 ? 'x' : c2 + 'x';
-    return makeQ(`<b>${a}x + ${b} = ${cTxt} + ${d}</b><span class="sub">求 x 的值</span>`,
-      `${a}x + ${b} = ${cTxt} + ${d}，求 x`,
-      `x = ${x}`, eqWrongs(x, [d - b]),
-      [`移项：含 x 的项都搬到左边，数字都搬到右边，符号要变 → ${a}x − ${c2}x = ${d} − ${b}`,
-       `合并同类项：${a - c2}x = ${d - b}`,
-       `两边同时除以 ${a - c2}：x = ${d - b} ÷ ${a - c2} = ${x}`,
-       `检验：左边 ${a} × ${x} + ${b} = ${a * x + b}，右边 ${c2 === 1 ? '' : c2 + ' × '}${x} + ${d} = ${c2 * x + d}，相等 ✓`]);
+  /* ---------- 第七单元 · 百分数的应用 ---------- */
+  function genPercentApp() {
+    const t = pick(['discount', 'interest', 'more', 'origin']);
+    if (t === 'discount') {
+      const P = rnd(1, 9) * 50, z = pick([6, 7, 8, 9]), ans = P * z / 10;
+      return q4(`<b>一件商品原价 ${P} 元，打 ${z} 折出售，现价是多少元？</b>`, `原价 ${P} 元，打 ${z} 折，求现价`,
+        fmt(ans) + ' 元',
+        [fmt(P - ans) + ' 元', fmt(P * z) + ' 元', fmt(P * (10 - z) / 10) + ' 元', fmt(ans + 10) + ' 元'],
+        [`打 ${z} 折就是按原价的 ${z * 10}% 出售，即原价 × ${z}/10`, `${P} × ${z}/10 = ${fmt(ans)}`, `所以现价是 ${fmt(ans)} 元`]);
+    }
+    if (t === 'interest') {
+      const B = pick([1000, 2000, 5000]), r = pick([2.25, 2.75, 1.75]), n = pick([2, 3]);
+      const interest = B * r * n / 100;
+      if (!Number.isInteger(interest)) return genPercentApp();
+      return q4(`<b>把 ${B} 元存入银行，定期 ${n} 年，年利率 ${r}%，到期时的利息是多少元？</b>`,
+        `${B} 元存 ${n} 年，年利率 ${r}%，求利息`, fmt(interest) + ' 元',
+        [fmt(B + interest) + ' 元', fmt(interest * n) + ' 元', fmt(B * r / 100) + ' 元', fmt(interest / 10) + ' 元'],
+        [`利息 = 本金 × 年利率 × 存期`, `${B} × ${r}% × ${n} = ${fmt(interest)}`,
+         `所以利息是 ${fmt(interest)} 元（本息一共 ${fmt(B + interest)} 元）`]);
+    }
+    if (t === 'more') {
+      const base = rnd(4, 12) * 5, pct = pick([20, 25, 50, 60]);
+      const top = base * (100 + pct) / 100;
+      if (!Number.isInteger(top)) return genPercentApp();
+      return q4(`<b>男生 ${top} 人，女生 ${base} 人，男生比女生多百分之几？</b>`,
+        `男生 ${top} 人，女生 ${base} 人，男生比女生多百分之几`, pct + '%',
+        [fmt((top - base) / top * 100) + '%', (top - base) + '%', (100 - pct) + '%', (pct * 10) + '%'],
+        [`求「甲比乙多百分之几」：(甲 − 乙) ÷ 乙 × 100%，除的是「比」后面的量（女生）`,
+         `(${top} − ${base}) ÷ ${base} = ${top - base} ÷ ${base} = ${fmt(pct / 100)}`,
+         `${fmt(pct / 100)} = ${pct}%，所以男生比女生多 ${pct}%`]);
+    }
+    const base = rnd(4, 10) * 10, pct = pick([10, 20, 25, 50]);
+    const res = base * (1 + pct / 100);
+    if (!Number.isInteger(res)) return genPercentApp();
+    return q4(`<b>一个数增加 ${pct}% 后是 ${res}，这个数原来是多少？</b>`, `一个数增加 ${pct}% 后是 ${res}，求原数`,
+      String(base),
+      [String(Math.round(res * (1 + pct / 100))), String(res - pct), String(Math.round(res * (1 - pct / 100))), String(res)],
+      [`设这个数为 x：x × (1 + ${pct}%) = ${res}`, `${pct}% = ${fmt(pct / 100)}，所以 x × ${fmt(1 + pct / 100)} = ${res}`,
+       `x = ${res} ÷ ${fmt(1 + pct / 100)} = ${base}，原来的数是 ${base}`]);
+  }
+
+  /* ---------- 期末综合 ---------- */
+  function genMix() {
+    return pick([genCircle, genFractionMix, genPercent, genRatio, genPercentApp])();
   }
 
   /* ================= 关卡定义 ================= */
   const LEVELS = [
-    { id: 'l1', name: '数字新手村', sub: '20 以内加减 · 表内乘法', grade: '小学 1–3 年级', emoji: '🌱', gen: gen1 },
-    { id: 'l2', name: '分数森林', sub: '分数加减 · 小数加减 · 两位数乘法', grade: '小学 4–6 年级', emoji: '🍀', gen: gen2 },
-    { id: 'l3', name: '方程秘境', sub: '一元一次方程（含移项）', grade: '初中 7 年级', emoji: '🔮', gen: gen3 }
+    { id: 'circle', name: '圆的秘密', sub: '周长 · 面积 · 圆环 · 半圆', grade: '六年级上 · 第一单元 圆', emoji: '🟣', gen: genCircle },
+    { id: 'fracmix', name: '分数混合运算', sub: '分数乘除 · 异分母加减 · 求几分之几', grade: '六年级上 · 第二单元', emoji: '🌀', gen: genFractionMix },
+    { id: 'percent', name: '百分数', sub: '互化 · 求百分率 · 求百分之几', grade: '六年级上 · 第四单元', emoji: '💯', gen: genPercent },
+    { id: 'ratio', name: '比的认识', sub: '化简比 · 求比值 · 按比分配', grade: '六年级上 · 第六单元', emoji: '⚖️', gen: genRatio },
+    { id: 'percentapp', name: '百分数的应用', sub: '折扣 · 利息 · 增减百分之几 · 求原数', grade: '六年级上 · 第七单元', emoji: '🛍️', gen: genPercentApp },
+    { id: 'mix', name: '期末综合挑战', sub: '五个单元混合出题', grade: '六年级上 · 总复习', emoji: '🏆', gen: genMix }
   ];
 
   const TOTAL = 10;
@@ -886,6 +997,8 @@
     const idx = '1234'.indexOf(k) >= 0 ? '1234'.indexOf(k) : 'abcd'.indexOf(k);
     if (idx >= 0 && $('#battle').classList.contains('active')) answer(idx);
   });
+
+  if (/[?&]test=1/.test(location.search)) window.__pm = { answer: () => (S.q ? S.q.opts.findIndex(o => o.ok) : -1) };
 
   renderHome();
 })();

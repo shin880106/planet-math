@@ -62,10 +62,10 @@ async function playRound(maxSteps = 400) {
 
 /* 1. 首页 */
 await sleep(60);
-check(document.querySelectorAll(".lv").length === 3, "home should list 3 levels, got " + document.querySelectorAll(".lv").length);
+check(document.querySelectorAll(".lv").length === 6, "home should list 6 levels, got " + document.querySelectorAll(".lv").length);
 check(active("home"), "home should be active on load");
 
-/* 2. 第 2 关（分数/小数）整局跑通 */
+/* 2. 第 2 关（分数混合运算）整局跑通 */
 document.querySelectorAll(".lv")[1].click();
 await sleep(40);
 check(active("battle"), "battle screen should be active after clicking a level");
@@ -76,7 +76,7 @@ check($("#resTitle").textContent.trim().length > 0, "result title empty");
 check($("#resStats").querySelectorAll(".stat").length === 3, "result should show 3 stats");
 check(/^\d+$/.test($("#resStats").querySelector(".stat b").textContent.replace(/[^\d]/g, "")), "correct-count stat not numeric");
 const saved = JSON.parse(window.localStorage.getItem("xingqiu-suanfa-v1") || "{}");
-check(saved && saved.stars && typeof saved.stars.l2 === "number", "stars for level 2 not persisted: " + JSON.stringify(saved && saved.stars));
+check(saved && saved.stars && typeof saved.stars.fracmix === "number", "stars for level 2 not persisted: " + JSON.stringify(saved && saved.stars));
 
 /* 4. 错题本 */
 $("#btnHome").click();
