@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/smoke.mjs && node tests/win-path.mjs"
+    "test": "node tests/smoke.mjs && node tests/win-path.mjs && node tests/rpg-smoke.mjs"
   },
   "devDependencies": {
     "jsdom": "*"

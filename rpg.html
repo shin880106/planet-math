@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a1520" />
+<title>算学奇侠 · 六年级上册数学卷宗 RPG</title>
+<style>
+  :root{
+    --ink:#0a1520; --ink2:#122c3f; --paper:#f6eedb; --paper2:#e9dcc0;
+    --brown:#3a2a17; --brown2:#6b5232; --gold:#e0a83c; --gold2:#ffe2a0;
+    --seal:#b23a2c; --jade:#4cbfa6; --line:rgba(226,193,124,.22);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--paper);
+    background:
+      radial-gradient(120% 80% at 50% -10%, #1b3a50 0%, #0d1d2b 48%, #070f16 100%);
+    overflow:hidden;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background-image:
+      radial-gradient(1.4px 1.4px at 16% 18%, #ffe9c2 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 82% 14%, #cfe9ff 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 60% 46%, #fff 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 12% 72%, #ffe9c2 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 90% 66%, #fff 50%, transparent 51%);
+  }
+  #app{position:relative;z-index:1;height:100dvh;max-width:520px;margin:0 auto;
+       padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;}
+  .screen{display:none;flex:1;flex-direction:column;gap:12px;min-height:0;}
+  .screen.active{display:flex;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  button{font-family:inherit;}
+
+  /* ---------- 标题 ---------- */
+  .t-head{text-align:center;padding-top:6px;}
+  .t-logo{font-family:"Songti SC","STSong",serif;font-size:34px;letter-spacing:6px;
+    color:var(--gold2);text-shadow:0 0 26px rgba(224,168,60,.45);font-weight:700;}
+  .t-sub{color:#b8c6d6;font-size:12.5px;letter-spacing:1.5px;margin-top:4px;}
+  .panel{background:rgba(246,238,219,.055);border:1px solid var(--line);border-radius:18px;padding:12px 12px 14px;}
+  .hd{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--gold);
+      letter-spacing:1px;margin-bottom:10px;}
+  .hd small{color:#93a5b8;letter-spacing:0;}
+
+  .heroes{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .hero{
+    display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;padding:9px 10px;
+    border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);
+    color:var(--paper);transition:transform .12s, border-color .2s, background .2s;
+  }
+  .hero:active{transform:scale(.98);}
+  .hero.on{border-color:var(--gold);background:rgba(224,168,60,.14);box-shadow:0 0 0 1px var(--gold) inset;}
+  .hero .av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none;
+            background:radial-gradient(circle at 30% 25%, rgba(255,255,255,.28), rgba(255,255,255,.05));}
+  .hero .nm{font-size:13.5px;font-weight:700;letter-spacing:.5px;}
+  .hero .sk{font-size:11px;color:#9db0c2;margin-top:2px;}
+
+  .quests{display:flex;flex-direction:column;gap:9px;flex:1;min-height:0;overflow:auto;padding-right:2px;}
+  .quest{
+    display:flex;align-items:center;gap:11px;text-align:left;cursor:pointer;padding:10px 12px;
+    border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);
+    color:var(--paper);transition:transform .12s, background .2s;
+  }
+  .quest:active{transform:scale(.985);}
+  .quest:hover{background:rgba(255,255,255,.075);}
+  .quest .qi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:20px;flex:none;}
+  .quest .qn{font-size:14.5px;font-weight:700;letter-spacing:.5px;}
+  .quest .qd{font-size:11.5px;color:#9db0c2;margin-top:2px;}
+  .quest .qs{font-size:13px;letter-spacing:1px;color:#3f5468;white-space:nowrap;}
+  .quest .qs i{font-style:normal;}
+  .quest .qs i.on{color:var(--gold);}
+  .foot{text-align:center;font-size:11px;color:#54687c;margin:0;}
+
+  /* ---------- 战斗 ---------- */
+  .topbar{display:flex;align-items:center;gap:10px;}
+  .ghost-ico{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--paper);font-size:19px;line-height:1;cursor:pointer;flex:none;}
+  .qmeta{font-size:12px;color:#9db0c2;letter-spacing:.6px;flex:1;text-align:center;}
+  .qbarwrap{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;}
+  .qbarwrap i{display:block;height:100%;background:var(--jade);border-radius:99px;transition:width .3s;}
+
+  .scene{position:relative;border-radius:16px;overflow:hidden;flex:none;border:1px solid var(--line);}
+  .scene svg{display:block;width:100%;height:74px;}
+  .scene .loc{position:absolute;left:12px;bottom:7px;font-family:"Songti SC","STSong",serif;
+    font-size:12px;letter-spacing:2px;color:#ffe9c2;text-shadow:0 1px 6px #000;}
+
+  .arena{position:relative;border-radius:18px;border:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(20,44,62,.75), rgba(8,20,30,.85));
+    padding:12px 12px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;min-height:132px;}
+  .unit{display:flex;flex-direction:column;align-items:center;gap:6px;width:45%;}
+  .unit .body{font-size:46px;line-height:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));}
+  .unit .nm{font-size:12px;color:#c8d6e4;letter-spacing:.5px;}
+  .unit .bar{width:100%;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;}
+  .unit .bar i{display:block;height:100%;width:100%;border-radius:99px;transition:width .35s ease;}
+  .hero-bar i{background:linear-gradient(90deg,#4cbfa6,#9ff5e1);}
+  .enemy-bar i{background:linear-gradient(90deg,#c0507a,#ff9ab5);}
+  .enemy .body{animation:bob 2.6s ease-in-out infinite;}
+  .hero .body{animation:bob 3.1s ease-in-out infinite reverse;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .hero.attacking .body{animation:atk .42s cubic-bezier(.2,.9,.3,1);}
+  @keyframes atk{0%{transform:translateX(0)}40%{transform:translateX(26px) scale(1.08)}100%{transform:translateX(0)}}
+  .enemy.attacking .body{animation:atkR .42s cubic-bezier(.2,.9,.3,1);}
+  @keyframes atkR{0%{transform:translateX(0)}40%{transform:translateX(-26px) scale(1.05)}100%{transform:translateX(0)}}
+  .enemy.hit .body{animation:hitShake .38s ease;filter:brightness(2) drop-shadow(0 0 14px #ffd47a);}
+  @keyframes hitShake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-8px) rotate(-7deg)}
+    48%{transform:translateX(8px) rotate(7deg)}76%{transform:translateX(-4px) rotate(-3deg)}}
+  .dmg{position:absolute;right:24%;top:18%;font-size:26px;font-weight:900;color:var(--gold2);
+    text-shadow:0 2px 0 #7a4b00, 0 0 18px rgba(255,209,102,.75);pointer-events:none;animation:pop .85s ease forwards;}
+  @keyframes pop{0%{opacity:0;transform:translateY(8px) scale(.6)}30%{opacity:1;transform:translateY(-8px) scale(1.15)}
+    100%{opacity:0;transform:translateY(-46px) scale(.95)}}
+  .energy{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;gap:4px;}
+  .energy i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18);display:block;}
+  .energy i.on{background:var(--gold);box-shadow:0 0 10px rgba(224,168,60,.9);}
+  .shout{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;
+    font-family:"Songti SC","STSong",serif;font-size:12.5px;letter-spacing:1.5px;color:#ffe9c2;
+    background:rgba(0,0,0,.36);border:1px solid var(--line);border-radius:99px;padding:4px 12px;
+    opacity:0;transition:opacity .25s;}
+  .shout.on{opacity:1;}
+
+  /* 题目卡（纸感） */
+  .qcard{background:linear-gradient(180deg,#f8f1e0,#eee1c6);color:var(--brown);
+    border-radius:18px;padding:12px 14px 14px;box-shadow:0 10px 26px rgba(0,0,0,.35);}
+  .qcard .who{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--brown2);letter-spacing:.5px;}
+  .qcard .who b{color:var(--seal);}
+  .qtext{font-size:clamp(22px,6.4vw,29px);font-weight:800;letter-spacing:.5px;line-height:1.3;
+    text-align:center;padding:8px 0 2px;}
+  .qtext .sub{display:block;font-size:12.5px;font-weight:500;color:var(--brown2);margin-top:6px;letter-spacing:0;}
+  .qtext b{font-weight:800;}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+    line-height:1.05;margin:0 .18em;font-size:.86em;}
+  .frac .fn{border-bottom:2px solid currentColor;padding:0 .34em;}
+  .frac .fd{padding:0 .34em;}
+
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .opt{display:flex;align-items:center;gap:8px;min-height:58px;padding:10px 12px;cursor:pointer;
+    background:rgba(246,238,219,.07);border:2px solid transparent;border-radius:15px;
+    color:var(--paper);font-size:20px;font-weight:800;text-align:left;transition:transform .1s, background .15s;}
+  .opt:active{transform:scale(.97);}
+  .opt .k{font-size:10.5px;font-weight:800;color:#9db0c2;border:1px solid var(--line);
+    border-radius:6px;padding:2px 6px;flex:none;}
+  .opt .v{flex:1;text-align:center;}
+  .opt.dim{opacity:.42;}
+  .opt.right{opacity:1;background:rgba(76,191,166,.22);border-color:var(--jade);}
+  .opt.wrong{opacity:1;background:rgba(192,80,90,.22);border-color:#e0707c;}
+  .opt.reveal{opacity:1;border-color:var(--jade);box-shadow:inset 0 0 0 1px var(--jade);}
+
+  /* ---------- 抽屉 ---------- */
+  .sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;
+    background:rgba(4,8,14,.66);backdrop-filter:blur(3px);}
+  .sheet.open{display:flex;animation:fade .18s ease;}
+  .sheet-box{width:100%;max-width:520px;background:#11222f;border:1px solid var(--line);
+    border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;gap:10px;animation:up .28s cubic-bezier(.2,.9,.3,1);}
+  @keyframes up{from{transform:translateY(26px);opacity:.4}to{transform:none;opacity:1}}
+  .sheet-title{font-size:15px;font-weight:800;color:var(--gold);letter-spacing:1px;}
+  .sheet-q{font-size:18px;font-weight:800;text-align:center;color:var(--paper);padding:2px 0;}
+  .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.5;color:#d8e4ee;}
+  .sheet-ans{font-size:13px;color:var(--gold2);text-align:center;font-weight:700;}
+  .primary{flex:1;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;
+    background:linear-gradient(180deg,#ffe3a3,#e0a83c);color:#2a1a00;
+    box-shadow:0 5px 0 #9c6f16, 0 10px 22px rgba(0,0,0,.35);transition:transform .1s, box-shadow .1s;}
+  .primary:active{transform:translateY(3px);box-shadow:0 2px 0 #9c6f16;}
+  .ghost{border:1px solid var(--line);border-radius:14px;padding:13px 16px;font-size:14px;cursor:pointer;
+    background:rgba(255,255,255,.05);color:var(--paper);}
+
+  /* ---------- 结算 ---------- */
+  .res-wrap{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-bottom:4px;}
+  .res-title{text-align:center;font-family:"Songti SC","STSong",serif;font-size:26px;letter-spacing:3px;color:var(--gold2);
+    padding-top:8px;text-shadow:0 0 24px rgba(224,168,60,.4);}
+  .stars{text-align:center;font-size:34px;letter-spacing:10px;color:#2b3d4e;}
+  .stars i{font-style:normal;display:inline-block;}
+  .stars i.on{color:var(--gold);text-shadow:0 0 22px rgba(224,168,60,.6);animation:starIn .4s ease backwards;}
+  .stars i.on:nth-child(2){animation-delay:.12s}.stars i.on:nth-child(3){animation-delay:.24s}
+  @keyframes starIn{from{transform:scale(.2) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+  .stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:13px;padding:9px 6px;text-align:center;}
+  .stat b{display:block;font-size:20px;font-weight:900;color:var(--gold2);}
+  .stat span{font-size:11px;color:#9db0c2;}
+  .scrollcard{background:linear-gradient(180deg,#f8f1e0,#efe2c6);color:var(--brown);border-radius:16px;
+    padding:14px 16px;box-shadow:0 10px 26px rgba(0,0,0,.35);}
+  .scrollcard .st{font-family:"Songti SC","STSong",serif;font-size:16px;letter-spacing:2px;color:var(--seal);
+    border-bottom:1px dashed rgba(58,42,23,.3);padding-bottom:7px;margin-bottom:9px;}
+  .scrollcard li{font-size:13.5px;line-height:1.65;margin-bottom:6px;}
+  .scrollcard mark{background:linear-gradient(180deg,transparent 55%, rgba(224,168,60,.55) 55%);
+    color:#8a4b12;font-weight:800;padding:0 2px;border-radius:2px;}
+  .recruit{background:rgba(76,191,166,.12);border:1px solid rgba(76,191,166,.45);border-radius:14px;
+    padding:10px 13px;font-size:13px;line-height:1.55;color:#c8f1e6;}
+  .recruit b{color:var(--gold2);}
+  .acts{display:flex;gap:10px;}
+
+  /* ---------- 秘籍阁 ---------- */
+  .g-head{display:flex;align-items:center;gap:10px;}
+  .g-head h2{margin:0;font-size:18px;font-family:"Songti SC","STSong",serif;letter-spacing:2px;color:var(--gold2);flex:1;}
+  .g-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;}
+  .empty{text-align:center;color:#7b8fa2;font-size:13px;padding:26px 0;line-height:1.7;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= 出征台 ================= -->
+  <section id="title" class="screen active">
+    <header class="t-head">
+      <div class="t-logo">算学奇侠</div>
+      <div class="t-sub">六年级上册 · 数学卷宗 RPG · 北师大版</div>
+    </header>
+
+    <div class="panel">
+      <div class="hd"><span>① 选择出征主角</span><small>另外三位侠客会沿途加入</small></div>
+      <div class="heroes" id="heroGrid"></div>
+    </div>
+
+    <div class="panel" style="display:flex;flex-direction:column;min-height:0;flex:1;">
+      <div class="hd"><span>② 选择数学卷宗</span><small id="clearCount">已通关 0 / 6</small></div>
+      <div class="quests" id="questGrid"></div>
+    </div>
+
+    <div class="acts"><button class="ghost" id="btnGal" style="flex:1">📜 秘籍阁（已收集的解题秘籍）</button></div>
+    <p class="foot">答对即出招 · 大招对付 Boss · 通关得「满分解题秘籍」</p>
+  </section>
+
+  <!-- ================= 战斗 ================= -->
+  <section id="battle" class="screen">
+    <div class="topbar">
+      <button class="ghost-ico" id="btnQuit" aria-label="返回">‹</button>
+      <div class="qmeta" id="qmeta">第 1 / 10 题</div>
+      <div class="qbarwrap" style="flex:none;width:84px;"><i id="qbar" style="width:0%"></i></div>
+    </div>
+
+    <div class="scene" id="scene">
+      <svg viewBox="0 0 400 74" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1c4460"/><stop offset="1" stop-color="#0a1520"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="74" fill="url(#skyG)"/>
+        <circle cx="318" cy="22" r="12" fill="#e9c46a" opacity=".85"/>
+        <path d="M0 58 L42 34 L70 50 L108 26 L150 54 L182 42 L224 60 L268 44 L310 58 L352 40 L400 52 L400 74 L0 74 Z" fill="#0f2a3d"/>
+        <path d="M0 66 L58 52 L104 62 L164 52 L226 68 L300 56 L400 68 L400 74 L0 74 Z" fill="#08141e"/>
+      </svg>
+      <div class="loc" id="loc"></div>
+    </div>
+
+    <div class="arena" id="arena">
+      <div class="unit hero" id="heroUnit">
+        <div class="body" id="heroBody">🧮</div>
+        <div class="nm" id="heroName">神算少侠</div>
+        <div class="bar hero-bar"><i id="heroBar"></i></div>
+      </div>
+      <div class="energy" id="energy"></div>
+      <div class="unit enemy" id="enemyUnit">
+        <div class="body" id="enemyBody">🌀</div>
+        <div class="nm" id="enemyName">墨环妖</div>
+        <div class="bar enemy-bar"><i id="enemyBar"></i></div>
+      </div>
+      <div class="shout" id="shout"></div>
+    </div>
+
+    <div class="qcard">
+      <div class="who"><span id="whoAv">🧮</span> 轮到 <b id="whoName">神算少侠</b> 出手 <span id="comboTag"></span></div>
+      <div class="qtext" id="qtext"></div>
+    </div>
+
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <!-- ================= 结算 ================= -->
+  <section id="result" class="screen">
+    <div class="res-wrap">
+      <div class="res-title" id="resTitle">斩妖凯旋！</div>
+      <div class="stars" id="resStars"><i>★</i><i>★</i><i>★</i></div>
+      <div class="stats" id="resStats"></div>
+      <div class="scrollcard" id="resScroll"></div>
+      <div class="recruit" id="resRecruit" style="display:none"></div>
+    </div>
+    <div class="acts">
+      <button class="ghost" id="btnHome">回出征台</button>
+      <button class="primary" id="btnAgain">再战这一卷</button>
+    </div>
+  </section>
+
+  <!-- ================= 秘籍阁 ================= -->
+  <section id="gallery" class="screen">
+    <div class="g-head">
+      <button class="ghost-ico" id="btnGalBack" aria-label="返回">‹</button>
+      <h2>秘籍阁</h2>
+      <span id="galCount" style="font-size:12px;color:#9db0c2;"></span>
+    </div>
+    <div class="g-list" id="galList"></div>
+  </section>
+
+</div>
+
+<!-- 讲解抽屉 -->
+<div class="sheet" id="sheet">
+  <div class="sheet-box">
+    <div class="sheet-title" id="sheetTitle">💡 招法拆解</div>
+    <div class="sheet-q" id="sheetQ"></div>
+    <ol class="steps" id="sheetSteps"></ol>
+    <div class="sheet-ans" id="sheetAns"></div>
+    <button class="primary" id="sheetNext">我明白了，继续</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function gcd(a, b) { while (b) { const t = a % b; a = b; b = t; } return a; }
+  const frac = (n, d) => `<span class="frac"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
+
+  /* ================= 出题 ================= */
+  function makeQ(promptHtml, plain, correctHtml, wrongHtmls, explain) {
+    const opts = shuffle([{ html: correctHtml, ok: true }].concat(wrongHtmls.map(h => ({ html: h, ok: false }))));
+    return { promptHtml, plain, opts, answerIndex: opts.findIndex(o => o.ok), explain };
+  }
+  function numWrongs(ans, deltas) {
+    const res = [];
+    for (const d of shuffle(deltas.slice())) {
+      const v = ans + d;
+      if (v >= 0 && v !== ans && res.indexOf(v) < 0) res.push(v);
+      if (res.length === 3) break;
+    }
+    return res.map(String);
+  }
+  function decWrongs(tenths) {
+    const res = [];
+    for (const d of shuffle([1, -1, 10, -10, 2, -2, 5, -5, 20, -20])) {
+      const v = (tenths + d) / 10;
+      if (v > 0) {
+        const s = v.toFixed(1);
+        if (res.indexOf(s) < 0) res.push(s);
+      }
+      if (res.length === 3) break;
+    }
+    return res;
+  }
+  const NUMD = [1, -1, 2, -2, 10, -10];
+
+  /* ---------- 六年级上 · 北师大版（深圳）题干与选项工具 ---------- */
+  const PI = 3.14;
+  const fmt = (n) => String(Math.round(n * 1000) / 1000);
+  function simp(n, d) { const g = gcd(n, d); return [n / g, d / g]; }
+  function fshow(n, d) { const s = simp(n, d); return s[1] === 1 ? String(s[0]) : frac(s[0], s[1]); }
+  function q4(promptHtml, plain, correct, cands, explain) {
+    const used = { }; used[correct] = 1;
+    const wrongs = [];
+    for (const c of cands) {
+      if (!used[c] && wrongs.length < 3) { used[c] = 1; wrongs.push(c); }
+    }
+    if (wrongs.length < 3) throw new Error('干扰项不足: ' + plain);
+    return makeQ(promptHtml, plain, correct, wrongs, explain);
+  }
+  function redStep(num, den, correct) {
+    const g = gcd(num, den);
+    return g > 1 ? `分子 ${num}、分母 ${den} 同时除以 ${g} 约分，得 ${correct}` : `分子 ${num} 和分母 ${den} 没有公因数，已是最简`;
+  }
+
+  /* ---------- 第一单元 · 圆 ---------- */
+  function genCircle() {
+    const t = pick(['c_r', 'c_d', 's_r', 's_d', 'ring', 'half']);
+    if (t === 'c_r') {
+      const r = rnd(1, 12), ans = 2 * PI * r;
+      return q4(`<b>一个圆的半径 r = ${r} cm，它的周长是多少？（π 取 3.14）</b>`, `半径 r=${r}cm，求周长`,
+        fmt(ans) + ' cm',
+        [fmt(PI * r) + ' cm', fmt(PI * r * r) + ' cm', fmt(ans + 2 * r) + ' cm', fmt(4 * PI * r) + ' cm', fmt(ans + 1) + ' cm', fmt(PI * (2 * r) * (2 * r)) + ' cm'],
+        [`圆的周长公式：C = 2πr`, `C = 2 × 3.14 × ${r} = ${fmt(ans)}`, `所以周长是 ${fmt(ans)} cm`]);
+    }
+    if (t === 'c_d') {
+      const d = rnd(2, 20), ans = PI * d;
+      return q4(`<b>一个圆的直径 d = ${d} cm，它的周长是多少？（π 取 3.14）</b>`, `直径 d=${d}cm，求周长`,
+        fmt(ans) + ' cm',
+        [fmt(2 * PI * d) + ' cm', fmt(PI * d * d) + ' cm', fmt(PI * d / 2) + ' cm', fmt(PI * (d / 2) * (d / 2)) + ' cm', fmt(ans + 1) + ' cm', fmt(PI * d + d) + ' cm'],
+        [`圆的周长公式：C = πd`, `C = 3.14 × ${d} = ${fmt(ans)}`, `所以周长是 ${fmt(ans)} cm`]);
+    }
+    if (t === 's_r') {
+      const r = rnd(1, 10), ans = PI * r * r;
+      return q4(`<b>一个圆的半径 r = ${r} cm，它的面积是多少？（π 取 3.14）</b>`, `半径 r=${r}cm，求面积`,
+        fmt(ans) + ' cm²',
+        [fmt(2 * PI * r) + ' cm²', fmt(PI * r) + ' cm²', fmt(2 * PI * r * r) + ' cm²', fmt(PI * 2 * r * 2 * r) + ' cm²', fmt(ans + 1) + ' cm²', fmt(ans / 2) + ' cm²'],
+        [`圆的面积公式：S = πr²`, `S = 3.14 × ${r} × ${r} = ${fmt(ans)}`, `所以面积是 ${fmt(ans)} cm²`]);
+    }
+    if (t === 's_d') {
+      const r = rnd(1, 10), d = r * 2, ans = PI * r * r;
+      return q4(`<b>一个圆的直径 d = ${d} cm，它的面积是多少？（π 取 3.14）</b>`, `直径 d=${d}cm，求面积`,
+        fmt(ans) + ' cm²',
+        [fmt(PI * d * d) + ' cm²', fmt(2 * PI * r) + ' cm²', fmt(PI * d) + ' cm²', fmt(PI * r) + ' cm²', fmt(ans + 1) + ' cm²', fmt(ans * 2) + ' cm²', fmt(ans / 2) + ' cm²'],
+        [`先求半径：r = d ÷ 2 = ${d} ÷ 2 = ${r} cm`, `再算面积：S = πr² = 3.14 × ${r} × ${r} = ${fmt(ans)}`, `所以面积是 ${fmt(ans)} cm²`]);
+    }
+    if (t === 'ring') {
+      const R = rnd(4, 10), r = rnd(1, R - 1), ans = PI * (R * R - r * r);
+      return q4(`<b>一个圆环，外圆半径 R = ${R} cm，内圆半径 r = ${r} cm，圆环的面积是多少？（π 取 3.14）</b>`,
+        `圆环 R=${R}cm, r=${r}cm，求面积`, fmt(ans) + ' cm²',
+        [fmt(PI * (R - r) * (R - r)) + ' cm²', fmt(PI * (R * R + r * r)) + ' cm²', fmt(2 * PI * (R - r)) + ' cm²', fmt(PI * R * R) + ' cm²', fmt(ans + 1) + ' cm²', fmt(PI * r * r) + ' cm²'],
+        [`圆环面积 = 大圆面积 − 小圆面积 = πR² − πr² = π(R² − r²)`,
+         `R² − r² = ${R}² − ${r}² = ${R * R} − ${r * r} = ${R * R - r * r}`,
+         `S = 3.14 × ${R * R - r * r} = ${fmt(ans)}，所以圆环面积是 ${fmt(ans)} cm²`]);
+    }
+    const r = rnd(2, 10), ans = PI * r + 2 * r;
+    return q4(`<b>一个半圆的半径 r = ${r} cm，它的周长是多少？（π 取 3.14）</b>`, `半圆 r=${r}cm，求周长`,
+      fmt(ans) + ' cm',
+      [fmt(PI * r) + ' cm', fmt(PI * r + r) + ' cm', fmt(2 * PI * r) + ' cm', fmt(PI * r * r / 2) + ' cm', fmt(ans + 1) + ' cm', fmt(2 * PI * r + 2 * r) + ' cm'],
+      [`半圆的周长 = 圆周长的一半 + 一条直径 = πr + 2r`,
+       `πr = 3.14 × ${r} = ${fmt(PI * r)}，直径 2r = ${2 * r}`,
+       `合起来：${fmt(PI * r)} + ${2 * r} = ${fmt(ans)}，所以周长是 ${fmt(ans)} cm`]);
+  }
+
+  /* ---------- 第二单元 · 分数混合运算 ---------- */
+  function genFractionMix() {
+    const t = pick(['int_mul', 'f_mul', 'f_div', 'add_sub', 'of_num']);
+    if (t === 'int_mul') {
+      const b = rnd(3, 9), a = rnd(1, b - 1), n = rnd(2, 9);
+      if (gcd(a, b) !== 1) return genFractionMix();
+      const num = a * n, correct = fshow(num, b);
+      return q4(`<b>${frac(a, b)} × ${n} = ?</b>`, `${a}/${b} × ${n} = ?`, correct,
+        [fshow(num, b * n), fshow(a, b * n), fshow(num + 1, b), fshow(num, b + 1)],
+        [`分数乘整数：分母不变，分子乘整数`, `${frac(a, b)} × ${n} = ${frac(num, b)}`, redStep(num, b, correct)]);
+    }
+    if (t === 'f_mul') {
+      const b = rnd(2, 9), a = rnd(1, b - 1), d = rnd(2, 9), c = rnd(1, d - 1);
+      if (gcd(a, b) !== 1 || gcd(c, d) !== 1) return genFractionMix();
+      const num = a * c, den = b * d, correct = fshow(num, den);
+      return q4(`<b>${frac(a, b)} × ${frac(c, d)} = ?</b>`, `${a}/${b} × ${c}/${d} = ?`, correct,
+        [fshow(num, den), fshow(a * d, b * c), fshow(a + c, b + d), fshow(num + 1, den), fshow(num, den + 1), fshow(a * c, b + d)],
+        [`分数乘分数：分子乘分子，分母乘分母`, `${frac(a, b)} × ${frac(c, d)} = ${frac(num, den)}`, redStep(num, den, correct)]);
+    }
+    if (t === 'f_div') {
+      const b = rnd(2, 9), a = rnd(1, b - 1), d = rnd(2, 9), c = rnd(1, d - 1);
+      if (gcd(a, b) !== 1 || gcd(c, d) !== 1) return genFractionMix();
+      const num = a * d, den = b * c, correct = fshow(num, den);
+      return q4(`<b>${frac(a, b)} ÷ ${frac(c, d)} = ?</b>`, `${a}/${b} ÷ ${c}/${d} = ?`, correct,
+        [fshow(a * c, b * d), fshow(b * c, a * d), fshow(num, den), fshow(num + 1, den), fshow(num, den + 1), fshow(a + c, b + d)],
+        [`除以一个分数，等于乘它的倒数：${frac(a, b)} ÷ ${frac(c, d)} = ${frac(a, b)} × ${frac(d, c)}`,
+         `分子乘分子、分母乘分母：${frac(num, den)}`, redStep(num, den, correct)]);
+    }
+    if (t === 'add_sub') {
+      let b = rnd(2, 9), d = rnd(2, 9);
+      if (b === d) d = b === 9 ? 8 : b + 1;
+      const a = rnd(1, b - 1), c = rnd(1, d - 1);
+      const isAdd = Math.random() < 0.5;
+      const num = isAdd ? a * d + c * b : a * d - c * b;
+      if (num <= 0) return genFractionMix();
+      const den = b * d, correct = fshow(num, den);
+      const op = isAdd ? ' + ' : ' − ';
+      return q4(`<b>${frac(a, b)} ${op} ${frac(c, d)} = ?</b>`, `${a}/${b} ${isAdd ? '+' : '−'} ${c}/${d} = ?`, correct,
+        [isAdd ? fshow(a + c, b + d) : fshow(a * d + c * b, den),
+         fshow(num, b + d), fshow(num + 1, den), fshow(num, den + 1), fshow(den, num)],
+        [`异分母分数${isAdd ? '相加' : '相减'}要先通分：公分母取 ${den}`,
+         `${frac(a, b)} = ${frac(a * d, den)}，${frac(c, d)} = ${frac(c * b, den)}`,
+         `分子${isAdd ? '相加' : '相减'}：${a * d} ${isAdd ? '+' : '−'} ${c * b} = ${num}，得 ${frac(num, den)}`,
+         redStep(num, den, correct)]);
+    }
+    const b = rnd(2, 9), a = rnd(1, b - 1), k = rnd(2, Math.floor(120 / b));
+    if (gcd(a, b) !== 1) return genFractionMix();
+    const n = b * k, ans = a * k;
+    return q4(`<b>${n} 的 ${frac(a, b)} 是多少？</b>`, `${n} 的 ${a}/${b} 是多少`, String(ans),
+      [String(Math.round(n * b / a)), String(ans + 1), String(n - ans), String(ans + b), String(n * a)],
+      [`求一个数的几分之几，用乘法：${n} × ${frac(a, b)}`,
+       `先除以分母：${n} ÷ ${b} = ${k}`, `再乘分子：${k} × ${a} = ${ans}，所以答案是 ${ans}`]);
+  }
+
+  /* ---------- 第四单元 · 百分数 ---------- */
+  function genPercent() {
+    const t = pick(['d2p', 'p2d', 'f2p', 'rate', 'iswhat']);
+    if (t === 'd2p') {
+      const p = rnd(1, 19) * 5, d = p / 100;
+      return q4(`<b>${d} = （ &nbsp; ）%</b>`, `${d} = ( )%`, p + '%',
+        [(p * 10) + '%', fmt(p / 10) + '%', (100 - p) + '%', (p / 100) + '%'],
+        [`小数化百分数：小数点向右移动两位，再添上 %`, `${d} → ${p}，所以 ${d} = ${p}%`, `括号里填 ${p}`]);
+    }
+    if (t === 'p2d') {
+      const p = rnd(1, 19) * 5;
+      return q4(`<b>${p}% = （ &nbsp; ）</b>`, `${p}% = ( )`, fmt(p / 100),
+        [fmt(p / 10), fmt(p), fmt(p / 1000), fmt((100 - p) / 100)],
+        [`百分数化小数：去掉 %，小数点向左移动两位`, `${p}% = ${fmt(p / 100)}`, `括号里填 ${fmt(p / 100)}`]);
+    }
+    if (t === 'f2p') {
+      const d = pick([2, 4, 5, 8, 10, 20, 25]), a = rnd(1, d - 1);
+      const p = a / d * 100;
+      if (!Number.isInteger(p)) return genPercent();
+      return q4(`<b>${frac(a, d)} = （ &nbsp; ）%</b>`, `${a}/${d} = ( )%`, p + '%',
+        [(p * 10) + '%', fmt(p / 10) + '%', (100 - p) + '%', (p + d) + '%'],
+        [`先把分数化成小数：${a} ÷ ${d} = ${fmt(a / d)}`, `再把小数点向右移动两位、添上 %：${fmt(a / d)} = ${p}%`, `括号里填 ${p}`]);
+    }
+    if (t === 'rate') {
+      const ps = pick([20, 25, 30, 40, 50, 60, 75, 80, 90]);
+      const total = pick([20, 25, 40, 50, 80, 100]);
+      const part = total * ps / 100;
+      if (!Number.isInteger(part)) return genPercent();
+      return q4(`<b>${total} 人参加测验，${part} 人达标，达标率是多少？</b>`, `${total} 人中 ${part} 人达标，求达标率`, ps + '%',
+        [(100 - ps) + '%', (ps * 10) + '%', fmt(ps / 10) + '%', part + '%', (ps + 1) + '%', (ps + 10) + '%', fmt(part / 10) + '%', fmt(ps / 2) + '%'],
+        [`达标率 = 达标人数 ÷ 总人数 × 100%`, `${part} ÷ ${total} = ${fmt(part / total)}`, `${fmt(part / total)} = ${ps}%，所以达标率是 ${ps}%`]);
+    }
+    const ps = pick([20, 25, 40, 50, 60, 75, 80]);
+    const B = pick([20, 25, 40, 50, 80, 100]);
+    const A = B * ps / 100;
+    if (!Number.isInteger(A)) return genPercent();
+    return q4(`<b>${A} 是 ${B} 的百分之几？</b>`, `${A} 是 ${B} 的百分之几`, ps + '%',
+      [fmt(B / A * 100) + '%', (100 - ps) + '%', fmt(ps / 10) + '%', (A + B) + '%', (ps + 1) + '%', (ps + 10) + '%', fmt(A / B * 100 + 10) + '%'],
+      [`求「A 是 B 的百分之几」：A ÷ B × 100%`, `${A} ÷ ${B} = ${fmt(A / B)} = ${ps}%`, `所以 ${A} 是 ${B} 的 ${ps}%`]);
+  }
+
+  /* ---------- 第六单元 · 比的认识 ---------- */
+  function genRatio() {
+    const t = pick(['simp', 'val', 'split']);
+    if (t === 'simp') {
+      const p = rnd(1, 6), q = rnd(2, 9);
+      if (p === q || gcd(p, q) !== 1) return genRatio();
+      const k = rnd(2, 9), a = p * k, b = q * k;
+      return q4(`<b>化简比：${a} : ${b}</b>`, `化简比 ${a} : ${b}`, `${p} : ${q}`,
+        [`${a} : ${b}`, `${p + 1} : ${q}`, `${q} : ${p}`, `${p * 2} : ${q}`, `${p} : ${q + 1}`],
+        [`化简比：前项和后项同时除以它们的最大公因数`, `${a} 和 ${b} 的最大公因数是 ${k}`,
+         `${a} ÷ ${k} : ${b} ÷ ${k} = ${p} : ${q}`]);
+    }
+    if (t === 'val') {
+      const p = rnd(1, 6), q = rnd(2, 9);
+      if (p === q || gcd(p, q) !== 1) return genRatio();
+      const k = rnd(2, 9), a = p * k, b = q * k;
+      const correct = fshow(p, q);
+      return q4(`<b>求比值：${a} : ${b}</b>`, `求比值 ${a} : ${b}`, correct,
+        [fshow(q, p), fshow(a, b), fshow(p + 1, q), fshow(p, q + 1), String(p + q)],
+        [`比值 = 前项 ÷ 后项`, `${a} ÷ ${b} = ${frac(a, b)} = ${correct}`, `所以比值是 ${correct}`]);
+    }
+    const p = rnd(1, 5), q = rnd(2, 6);
+    if (p === q || gcd(p, q) !== 1) return genRatio();
+    const k = rnd(2, 12), total = (p + q) * k, ans = p * k;
+    return q4(`<b>把 ${total} 本书按 ${p} : ${q} 分给甲、乙两个班，甲班分得多少本？</b>`,
+      `${total} 本按 ${p} : ${q} 分给两班，甲班得多少本`, String(ans),
+      [String(q * k), String(Math.round(total / (p + q))), String(ans + 1), String(ans + 2), String(ans + p), String(ans * 2), String(ans + q), String(total - ans + 1)],
+      [`按比分配：先求总份数`, `总份数 = ${p} + ${q} = ${p + q} 份，每份 ${total} ÷ ${p + q} = ${k} 本`,
+       `甲班占 ${p} 份：${k} × ${p} = ${ans} 本`]);
+  }
+
+  /* ---------- 第七单元 · 百分数的应用 ---------- */
+  function genPercentApp() {
+    const t = pick(['discount', 'interest', 'more', 'origin']);
+    if (t === 'discount') {
+      const P = rnd(1, 9) * 50, z = pick([6, 7, 8, 9]), ans = P * z / 10;
+      return q4(`<b>一件商品原价 ${P} 元，打 ${z} 折出售，现价是多少元？</b>`, `原价 ${P} 元，打 ${z} 折，求现价`,
+        fmt(ans) + ' 元',
+        [fmt(P - ans) + ' 元', fmt(P * z) + ' 元', fmt(P * (10 - z) / 10) + ' 元', fmt(ans + 10) + ' 元'],
+        [`打 ${z} 折就是按原价的 ${z * 10}% 出售，即原价 × ${z}/10`, `${P} × ${z}/10 = ${fmt(ans)}`, `所以现价是 ${fmt(ans)} 元`]);
+    }
+    if (t === 'interest') {
+      const B = pick([1000, 2000, 5000]), r = pick([2.25, 2.75, 1.75]), n = pick([2, 3]);
+      const interest = B * r * n / 100;
+      if (!Number.isInteger(interest)) return genPercentApp();
+      return q4(`<b>把 ${B} 元存入银行，定期 ${n} 年，年利率 ${r}%，到期时的利息是多少元？</b>`,
+        `${B} 元存 ${n} 年，年利率 ${r}%，求利息`, fmt(interest) + ' 元',
+        [fmt(B + interest) + ' 元', fmt(interest * n) + ' 元', fmt(B * r / 100) + ' 元', fmt(interest / 10) + ' 元'],
+        [`利息 = 本金 × 年利率 × 存期`, `${B} × ${r}% × ${n} = ${fmt(interest)}`,
+         `所以利息是 ${fmt(interest)} 元（本息一共 ${fmt(B + interest)} 元）`]);
+    }
+    if (t === 'more') {
+      const base = rnd(4, 12) * 5, pct = pick([20, 25, 50, 60]);
+      const top = base * (100 + pct) / 100;
+      if (!Number.isInteger(top)) return genPercentApp();
+      return q4(`<b>男生 ${top} 人，女生 ${base} 人，男生比女生多百分之几？</b>`,
+        `男生 ${top} 人，女生 ${base} 人，男生比女生多百分之几`, pct + '%',
+        [fmt((top - base) / top * 100) + '%', (top - base) + '%', (100 - pct) + '%', (pct * 10) + '%'],
+        [`求「甲比乙多百分之几」：(甲 − 乙) ÷ 乙 × 100%，除的是「比」后面的量（女生）`,
+         `(${top} − ${base}) ÷ ${base} = ${top - base} ÷ ${base} = ${fmt(pct / 100)}`,
+         `${fmt(pct / 100)} = ${pct}%，所以男生比女生多 ${pct}%`]);
+    }
+    const base = rnd(4, 10) * 10, pct = pick([10, 20, 25, 50]);
+    const res = base * (1 + pct / 100);
+    if (!Number.isInteger(res)) return genPercentApp();
+    return q4(`<b>一个数增加 ${pct}% 后是 ${res}，这个数原来是多少？</b>`, `一个数增加 ${pct}% 后是 ${res}，求原数`,
+      String(base),
+      [String(Math.round(res * (1 + pct / 100))), String(res - pct), String(Math.round(res * (1 - pct / 100))), String(res)],
+      [`设这个数为 x：x × (1 + ${pct}%) = ${res}`, `${pct}% = ${fmt(pct / 100)}，所以 x × ${fmt(1 + pct / 100)} = ${res}`,
+       `x = ${res} ÷ ${fmt(1 + pct / 100)} = ${base}，原来的数是 ${base}`]);
+  }
+
+  /* ---------- 期末综合 ---------- */
+  function genMix() {
+    return pick([genCircle, genFractionMix, genPercent, genRatio, genPercentApp])();
+  }
+
+  /* ================= 关卡定义 ================= */
+
+  /* ================= 音效 ================= */
+  let ac = null;
+  function tone(freq, dur, type, gain, delay) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = ac.currentTime + (delay || 0);
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(gain || 0.05, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.12));
+      o.connect(g).connect(ac.destination);
+      o.start(t0); o.stop(t0 + (dur || 0.12) + 0.03);
+    } catch (e) {}
+  }
+  const sfx = {
+    hit() { tone(760, .1, 'triangle', .06); tone(1100, .14, 'triangle', .05, .07); },
+    crit() { tone(880, .12, 'sawtooth', .05); tone(1320, .2, 'triangle', .06, .09); tone(1760, .24, 'triangle', .05, .16); },
+    hurt() { tone(300, .18, 'sawtooth', .045); tone(190, .24, 'sawtooth', .04, .1); },
+    win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, .2, 'triangle', .06, i * .11)); },
+    lose() { [420, 330, 250].forEach((f, i) => tone(f, .24, 'sine', .05, i * .15)); },
+    tap() { tone(620, .06, 'square', .025); }
+  };
+
+  /* ================= 存档 ================= */
+  const KEY = 'suanxue-qixia-v1';
+  const store = {
+    read() {
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY));
+        if (!d || typeof d !== 'object') return { hero: 'shaoxia', party: ['shaoxia'], cleared: {} };
+        return {
+          hero: d.hero || 'shaoxia',
+          party: Array.isArray(d.party) && d.party.length ? d.party : ['shaoxia'],
+          cleared: d.cleared || {}
+        };
+      } catch (e) { return { hero: 'shaoxia', party: ['shaoxia'], cleared: {} }; }
+    },
+    write(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  };
+
+  /* ================= 侠客与卷宗 ================= */
+  const HEROES = [
+    { id: 'shaoxia', name: '神算少侠', emoji: '🧮', rank: '金', skill: '珠算飞星 · 超大暴击', line: '算珠如星，一击破万法！' },
+    { id: 'xiangong', name: '尺规先生', emoji: '📐', rank: '木', skill: '圆规结界 · 破盾增伤', line: '尺规一划，妖气尽散！' },
+    { id: 'jianke', name: '分数剑客', emoji: '⚔️', rank: '火', skill: '千分连斩 · 连击更狠', line: '分子为锋，分母为鞘！' },
+    { id: 'shimei', name: '提灯师妹', emoji: '🏮', rank: '水', skill: '灯火回春 · 大招回血', line: '灯火照夜，还你满血！' }
+  ];
+  const heroById = (id) => HEROES.find(h => h.id === id) || HEROES[0];
+
+  const QUESTS = [
+    { id: 'circle', name: '圆之迷宫', unit: '第一单元 圆', loc: '雁荡玉环潭', monster: '墨环妖', emoji: '🌀', hp: 200,
+      gen: genCircle, color: '#2a6b8a',
+      secret: [
+        '圆周率取 <mark>π = 3.14</mark>，周长 <mark>C = 2πr = πd</mark>，面积 <mark>S = πr²</mark>。',
+        '直径与半径：<mark>d = 2r</mark>，看到直径先除以 2 再算面积。',
+        '圆环面积 = 大圆 − 小圆 = <mark>π(R² − r²)</mark>。',
+        '半圆周长 = <mark>πr + 2r</mark>，别忘了那一条直径（最容易漏）。' ] },
+    { id: 'fracmix', name: '分数秘林', unit: '第二单元 分数混合运算', loc: '西溪青竹坞', monster: '分录小妖', emoji: '🌿', hp: 200,
+      gen: genFractionMix, color: '#2f6b4f',
+      secret: [
+        '分数乘整数：<mark>分子乘整数，分母不变</mark>。',
+        '分数乘分数：<mark>分子乘分子，分母乘分母</mark>，能约分先约分。',
+        '除以一个分数 = <mark>乘它的倒数</mark>。',
+        '异分母加减：<mark>先通分</mark>，分子再加减，最后化到最简。',
+        '求一个数的几分之几，用 <mark>乘法</mark>。' ] },
+    { id: 'percent', name: '百分集市', unit: '第四单元 百分数', loc: '姑苏灯火街', monster: '百分市霸', emoji: '🏮', hp: 200,
+      gen: genPercent, color: '#8a5a2a',
+      secret: [
+        '小数 → 百分数：<mark>小数点右移两位，添上 %</mark>；百分数 → 小数：去掉 %，左移两位。',
+        '分数 → 百分数：<mark>先化成小数再化百分数</mark>。',
+        '百分率 = <mark>部分 ÷ 总量 × 100%</mark>。',
+        '「A 是 B 的百分之几」= <mark>A ÷ B × 100%</mark>，除的是「的」后面的数。' ] },
+    { id: 'ratio', name: '比之天平', unit: '第六单元 比的认识', loc: '荆州望江楼', monster: '失衡石兽', emoji: '⚖️', hp: 200,
+      gen: genRatio, color: '#6a4a8a',
+      secret: [
+        '化简比：前项后项 <mark>同除最大公因数</mark>，结果仍是「 : 」形式。',
+        '比值 = <mark>前项 ÷ 后项</mark>，结果是一个数，不是比。',
+        '按比分配：先求 <mark>总份数</mark>，再求每份，最后乘各自份数。' ] },
+    { id: 'percentapp', name: '折扣客栈', unit: '第七单元 百分数的应用', loc: '云梦渡口', monster: '算盘老怪', emoji: '🧾', hp: 200,
+      gen: genPercentApp, color: '#8a3a3a',
+      secret: [
+        '打几折就是 <mark>原价 × 几/10</mark>（八折 = 80%）。',
+        '利息 = <mark>本金 × 年利率 × 存期</mark>，利息 ≠ 本息和。',
+        '「甲比乙多百分之几」= <mark>(甲 − 乙) ÷ 乙 × 100%</mark>，除的是「比」后面的量。',
+        '已知「增加 p% 后是 a」求原数：<mark>a ÷ (1 + p%)</mark>。' ] },
+    { id: 'mix', name: '期末龙渊', unit: '总复习 · 五卷合战', loc: '东海龙渊', monster: '卷宗墨龙', emoji: '🐉', hp: 220,
+      gen: genMix, color: '#2a3a6a',
+      secret: [
+        '遇到综合题，第一步永远是 <mark>认单元</mark>：圆 / 分数 / 百分数 / 比 / 百分数应用。',
+        '认出来就套 <mark>对应公式</mark>：C=2πr、S=πr²、通分、百分率、比值、按比分配、利息。',
+        '算完做一次 <mark>回代检验</mark>：把答案代回原题，看是否成立。' ] }
+  ];
+  const questById = (id) => QUESTS.find(q => q.id === id) || null;
+
+  const TOTAL_Q = 10;
+  const DMG_BASE = 20;
+  const ULT_BONUS = 30;
+  const WRONG_PENALTY = 15;
+
+  const S = {
+    hero: 'shaoxia', party: ['shaoxia'], cleared: {},
+    quest: null, answered: 0, correct: 0, combo: 0, maxCombo: 0,
+    heroHp: 100, heroHpMax: 100, enemyHp: 0, enemyHpMax: 100,
+    energy: 0, turn: 0, locked: true, q: null, seen: {}
+  };
+
+  function show(id) {
+    $$('.screen').forEach(s => s.classList.remove('active'));
+    $('#' + id).classList.add('active');
+  }
+
+  /* ================= 出征台 ================= */
+  function renderTitle() {
+    const db = store.read();
+    S.hero = db.hero; S.party = db.party; S.cleared = db.cleared;
+
+    const hg = $('#heroGrid');
+    hg.innerHTML = '';
+    HEROES.forEach(h => {
+      const owned = S.party.indexOf(h.id) >= 0;
+      const b = document.createElement('button');
+      b.className = 'hero' + (h.id === S.hero ? ' on' : '');
+      b.style.opacity = owned ? '1' : '.55';
+      b.innerHTML = `<div class="av">${h.emoji}</div>
+        <div><div class="nm">${h.name}${owned ? '' : ' <span style="font-size:10px;color:#9db0c2">未加入</span>'}</div>
+        <div class="sk">${h.skill}</div></div>`;
+      b.onclick = () => {
+        if (!owned) { sfx.tap(); return; }
+        sfx.tap();
+        S.hero = h.id;
+        const d = store.read(); d.hero = h.id; store.write(d);
+        renderTitle();
+      };
+      hg.appendChild(b);
+    });
+
+    const clearedIds = Object.keys(S.cleared).filter(id => S.cleared[id] > 0);
+    $('#clearCount').textContent = `已通关 ${clearedIds.length} / ${QUESTS.length}`;
+
+    const qg = $('#questGrid');
+    qg.innerHTML = '';
+    QUESTS.forEach(q => {
+      const st = S.cleared[q.id] || 0;
+      const b = document.createElement('button');
+      b.className = 'quest';
+      b.innerHTML = `<div class="qi" style="background:${q.color}33;border:1px solid ${q.color}88">${q.emoji}</div>
+        <div style="flex:1;min-width:0">
+          <div class="qn">${q.name}</div>
+          <div class="qd">${q.unit} · 妖：${q.monster}</div>
+        </div>
+        <div class="qs">${[0, 1, 2].map(i => `<i class="${i < st ? 'on' : ''}">★</i>`).join('')}</div>`;
+      b.onclick = () => { sfx.tap(); startQuest(q); };
+      qg.appendChild(b);
+    });
+  }
+
+  /* ================= 开战 ================= */
+  function startQuest(q) {
+    S.quest = q;
+    S.answered = 0; S.correct = 0; S.combo = 0; S.maxCombo = 0;
+    S.heroHp = 100; S.heroHpMax = 100;
+    S.enemyHp = q.hp; S.enemyHpMax = q.hp;
+    S.energy = 0; S.turn = 0; S.locked = true; S.q = null; S.seen = {};
+
+    $('#loc').textContent = q.loc;
+    $('#enemyBody').textContent = q.emoji;
+    $('#enemyName').textContent = q.monster;
+    paintBars(); paintEnergy(); paintHero(); paintCombo();
+    show('battle');
+    nextQuestion();
+  }
+
+  function paintBars() {
+    $('#heroBar').style.width = Math.max(0, S.heroHp / S.heroHpMax * 100) + '%';
+    $('#enemyBar').style.width = Math.max(0, S.enemyHp / S.enemyHpMax * 100) + '%';
+  }
+  function paintEnergy() {
+    let h = '';
+    for (let i = 0; i < 3; i++) h += `<i class="${i < S.energy ? 'on' : ''}"></i>`;
+    $('#energy').innerHTML = h;
+  }
+  function paintHero() {
+    const h = heroById(S.party[S.turn % S.party.length] || S.hero);
+    $('#heroBody').textContent = h.emoji;
+    $('#heroName').textContent = h.name;
+    $('#whoAv').textContent = h.emoji;
+    $('#whoName').textContent = h.name;
+    $('#heroUnit').dataset.hid = h.id;
+  }
+  function paintCombo() {
+    $('#comboTag').textContent = S.combo >= 2 ? ` · 连击 ×${S.combo}` : '';
+  }
+  function shout(txt) {
+    const el = $('#shout');
+    el.textContent = txt;
+    el.classList.add('on');
+    setTimeout(() => el.classList.remove('on'), 1200);
+  }
+  function popDmg(text) {
+    const el = document.createElement('div');
+    el.className = 'dmg';
+    el.textContent = text;
+    $('#arena').appendChild(el);
+    setTimeout(() => el.remove(), 880);
+  }
+
+  /* ================= 出题 ================= */
+  function nextQuestion() {
+    if (S.answered >= TOTAL_Q) { finish(S.enemyHp <= 0); return; }
+    if (S.enemyHp <= 0) { finish(true); return; }
+    S.answered++;
+    let q = S.quest.gen();
+    for (let k = 0; k < 25 && S.seen[q.plain]; k++) q = S.quest.gen();
+    S.seen[q.plain] = 1;
+    S.q = q;
+    S.locked = false;
+    paintHero();
+
+    $('#qmeta').textContent = `${S.quest.name} · 第 ${S.answered} / ${TOTAL_Q} 题`;
+    $('#qbar').style.width = Math.min(100, S.answered / TOTAL_Q * 100) + '%';
+    $('#qtext').innerHTML = q.promptHtml;
+
+    const box = $('#opts');
+    box.innerHTML = '';
+    q.opts.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerHTML = `<span class="k">${'ABCD'[i]}</span><span class="v">${o.html}</span>`;
+      b.addEventListener('click', () => answer(i));
+      box.appendChild(b);
+    });
+  }
+
+  /* ================= 答题 ================= */
+  function answer(i) {
+    if (S.locked || !S.q) return;
+    S.locked = true;
+    const chosen = S.q.opts[i];
+    const heroEl = $('#heroUnit'), enemyEl = $('#enemyUnit');
+    const hero = heroById($('#heroUnit').dataset.hid || S.hero);
+
+    $$('#opts .opt').forEach((b, k) => {
+      b.disabled = true;
+      b.classList.add('dim');
+      if (k === i) b.classList.add(chosen.ok ? 'right' : 'wrong');
+      if (!chosen.ok && S.q.opts[k].ok) b.classList.add('reveal');
+    });
+
+    if (chosen.ok) {
+      S.correct++;
+      S.combo++;
+      if (S.combo > S.maxCombo) S.maxCombo = S.combo;
+      S.energy++;
+      paintEnergy(); paintCombo();
+
+      heroEl.classList.remove('attacking'); void heroEl.offsetWidth; heroEl.classList.add('attacking');
+      setTimeout(() => {
+        let dmg = DMG_BASE + Math.min(S.combo - 1, 4) * 2;
+        let isUlt = false;
+        if (S.energy >= 3) {
+          isUlt = true;
+          S.energy = 0;
+          dmg += ULT_BONUS;
+          paintEnergy();
+          sfx.crit();
+          shout(`${hero.name} · ${hero.skill.split(' ')[0]}！${hero.line}`);
+          if (hero.id === 'shimei') {
+            S.heroHp = Math.min(S.heroHpMax, S.heroHp + 25);
+            paintBars();
+          }
+        } else {
+          sfx.hit();
+        }
+        enemyEl.classList.add('hit');
+        popDmg('−' + dmg);
+        S.enemyHp = Math.max(0, S.enemyHp - dmg);
+        paintBars();
+        setTimeout(() => enemyEl.classList.remove('hit'), 420);
+
+        if (S.enemyHp <= 0) {
+          sfx.win();
+          setTimeout(() => finish(true), 760);
+        } else {
+          S.turn++;
+          setTimeout(nextQuestion, 720);
+        }
+      }, 230);
+    } else {
+      S.combo = 0;
+      paintCombo();
+      sfx.hurt();
+      S.heroHp = Math.max(0, S.heroHp - WRONG_PENALTY);
+      paintBars();
+      enemyEl.classList.remove('attacking'); void enemyEl.offsetWidth; enemyEl.classList.add('attacking');
+      setTimeout(() => enemyEl.classList.remove('attacking'), 440);
+      setTimeout(openSheet, 400);
+    }
+  }
+
+  /* ================= 讲解抽屉 ================= */
+  function openSheet() {
+    const q = S.q;
+    $('#sheetQ').innerHTML = q.promptHtml;
+    $('#sheetSteps').innerHTML = q.explain.map(s => `<li>${s}</li>`).join('');
+    const okOpt = q.opts.find(o => o.ok);
+    $('#sheetAns').innerHTML = `正确答案：${okOpt ? okOpt.html : ''}`;
+    $('#sheetNext').textContent = S.heroHp <= 0 ? '看看结果' : '我明白了，继续';
+    $('#sheet').classList.add('open');
+  }
+  $('#sheetNext').addEventListener('click', () => {
+    sfx.tap();
+    $('#sheet').classList.remove('open');
+    if (S.heroHp <= 0) finish(false);
+    else { S.turn++; nextQuestion(); }
+  });
+
+  /* ================= 结算 ================= */
+  function finish(win) {
+    const acc = S.answered ? S.correct / S.answered : 0;
+    const stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : acc >= 0.5 ? 1 : 0;
+
+    const db = store.read();
+    let newCompanion = null;
+    if (win) {
+      db.cleared[S.quest.id] = Math.max(db.cleared[S.quest.id] || 0, stars);
+      if (db.party.length < HEROES.length) {
+        const next = HEROES[db.party.length];
+        if (db.party.indexOf(next.id) < 0 && S.cleared[S.quest.id] === undefined) {
+          db.party.push(next.id);
+          newCompanion = next;
+        }
+      }
+      store.write(db);
+      S.cleared = db.cleared; S.party = db.party;
+      sfx.win();
+    } else {
+      sfx.lose();
+    }
+
+    $('#resTitle').textContent = win ? '斩妖凯旋！' : (S.answered >= TOTAL_Q ? '十题已尽，胜负未分' : '卷土重来！');
+    $$('#resStars i').forEach((el, i) => el.classList.toggle('on', i < stars));
+    $('#resStats').innerHTML = `
+      <div class="stat"><b>${S.correct}<span style="font-size:12px;color:#9db0c2"> / ${S.answered}</span></b><span>答对</span></div>
+      <div class="stat"><b>${Math.round(acc * 100)}%</b><span>正确率</span></div>
+      <div class="stat"><b>×${S.maxCombo}</b><span>最高连击</span></div>`;
+
+    const q = S.quest;
+    $('#resScroll').innerHTML = win
+      ? `<div class="st">📜 ${q.name} · 满分解题秘籍</div><ul style="margin:0;padding-left:18px">${q.secret.map(s => `<li>${s}</li>`).join('')}</ul>`
+      : `<div class="st">📜 提示</div><ul style="margin:0;padding-left:18px">
+           <li>这一卷最该记住的是：<mark>${q.unit}</mark> 的核心公式与易错点。</li>
+           <li>再战一次，把错题本里的那几题先过一遍——<mark>看完错题再打，胜率翻倍</mark>。</li></ul>`;
+
+    if (newCompanion) {
+      $('#resRecruit').style.display = 'block';
+      $('#resRecruit').innerHTML = `<b>${newCompanion.emoji} ${newCompanion.name}</b> 加入了队伍！<br>绝技：${newCompanion.skill}`;
+    } else {
+      $('#resRecruit').style.display = 'none';
+    }
+
+    show('result');
+  }
+
+  /* ================= 秘籍阁 ================= */
+  function renderGallery() {
+    const db = store.read();
+    const list = QUESTS.filter(q => (db.cleared[q.id] || 0) > 0);
+    $('#galCount').textContent = list.length ? `已解锁 ${list.length} / ${QUESTS.length}` : '';
+    const box = $('#galList');
+    if (!list.length) {
+      box.innerHTML = `<div class="empty">秘籍阁还是空的 📜<br>打赢一卷，就能收下一张「满分解题秘籍」</div>`;
+      return;
+    }
+    box.innerHTML = list.map(q => `
+      <div class="scrollcard">
+        <div class="st">📜 ${q.name} · ${q.unit}</div>
+        <ul style="margin:0;padding-left:18px">${q.secret.map(s => `<li>${s}</li>`).join('')}</ul>
+      </div>`).join('');
+  }
+
+  /* ================= 事件 ================= */
+  $('#btnQuit').addEventListener('click', () => { sfx.tap(); renderTitle(); show('title'); });
+  $('#btnHome').addEventListener('click', () => { sfx.tap(); renderTitle(); show('title'); });
+  $('#btnAgain').addEventListener('click', () => { sfx.tap(); if (S.quest) startQuest(S.quest); });
+  $('#btnGalBack').addEventListener('click', () => { sfx.tap(); renderTitle(); show('title'); });
+  $('#btnGal').addEventListener('click', () => { sfx.tap(); renderGallery(); show('gallery'); });
+
+  document.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    const idx = '1234'.indexOf(k) >= 0 ? '1234'.indexOf(k) : 'abcd'.indexOf(k);
+    if (idx >= 0 && $('#battle').classList.contains('active')) answer(idx);
+  });
+
+  if (/[?&]test=1/.test(location.search)) window.__pm = { answer: () => (S.q ? S.q.opts.findIndex(o => o.ok) : -1) };
+
+  renderTitle();
+})();
+</script>
+</body>
+</html>

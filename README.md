@@ -1,6 +1,8 @@
 # 星球算术 · 六年级上（北师大版 · 深圳）
 
-> 在线试玩：https://shin880106.github.io/planet-math/ （手机浏览器打开即可，可发微信）
+> 在线试玩（两个游戏）：https://shin880106.github.io/planet-math/ （手机浏览器打开即可，可发微信）
+> · 算学奇侠卷宗 RPG：https://shin880106.github.io/planet-math/rpg.html
+> · 星球算术守卫战：https://shin880106.github.io/planet-math/planet-math.html
 > 仓库：https://github.com/shin880106/planet-math
 
 面向**小学六年级上册**（北师大版，深圳使用版本）的数学练习游戏。单文件、离线可玩、零依赖、零账号，数据只存在本机浏览器。
@@ -57,3 +59,10 @@ math-game-compliance-brief.md
 - 美术：AI 出 8 张核心图替换 emoji（见 `docs/brainstorm/03-art-pipeline.md`）
 - 部署：静态托管拿到 https 链接，方便发微信
 - 家长卡片：今天卡在哪 3 个知识点
+
+## 算学奇侠 · 卷宗 RPG（rpg.html）
+
+参考古风作文 RPG 的结构做的数学版：出征台选主角/卷宗 → 回合制打妖（每题 = 我方一位侠客出招）→ 答对蓄力、满 3 格放大招 → 通关得「满分解题秘籍」（金色高亮）。通关一卷会招募一位新侠客（共 4 位）。
+
+- 存档： 键 （主角、队伍、每卷星数）
+- 测试：（全对胜利路径 + 全错失败路径 + 秘籍阁 + 招募）
