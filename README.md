@@ -64,5 +64,12 @@ math-game-compliance-brief.md
 
 参考古风作文 RPG 的结构做的数学版：出征台选主角/卷宗 → 回合制打妖（每题 = 我方一位侠客出招）→ 答对蓄力、满 3 格放大招 → 通关得「满分解题秘籍」（金色高亮）。通关一卷会招募一位新侠客（共 4 位）。
 
-- 存档： 键 （主角、队伍、每卷星数）
-- 测试：（全对胜利路径 + 全错失败路径 + 秘籍阁 + 招募）
+- 存档：localStorage 键 `suanxue-qixia-v1`（主角、队伍、每卷星数）
+- 测试：`tests/rpg-smoke.mjs`（全对胜利路径 + 全错失败路径 + 秘籍阁 + 招募）
+
+## 目录结构
+
+- `index.html` 两个游戏的入口页
+- `rpg.html` 算学奇侠 · 卷宗 RPG
+- `planet-math.html` 星球算术 · 守卫战
+- `tests/` 无头测试（smoke / win-path / rpg-smoke）
